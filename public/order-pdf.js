@@ -17,10 +17,6 @@
     if (result.data.error) throw new Error(result.data.error);
     var bytes = Uint8Array.from(atob(result.data.pdf_data), function (c) { return c.charCodeAt(0); });
     if (new TextDecoder().decode(bytes.slice(0, 5)) !== '%PDF-') throw new Error('The saved order PDF is not a valid PDF.');
-    document.title = result.data.pdf_name;
-    var url = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' }));
-    // A top-level PDF uses the browser's native viewer, including in-app browsers.
-    location.replace(url);
-
+    window.showToolHoundPdf(bytes, result.data.pdf_name);
   } catch (err) { status.textContent = err.message || 'Could not open the order PDF.'; }
 })();

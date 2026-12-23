@@ -100,19 +100,16 @@ PLAYWRIGHT_CHROMIUM_PATH=/path/to/chromium npm test
 The site deploys to Vercel as a static directory. `vercel.json` sets `public/`
 as the output directory and adds security headers.
 
-There are **two** Content Security Policies, because the two pages need
-different things:
+The customer form, admin dashboard and PDF viewers have separate Content
+Security Policies. Admin allows same-origin form submissions for sign-in.
+Only the PDF viewers at `/order-pdf` and `/quote` allow `blob:` frames.
+The viewer page keeps the PDF URL alive while the browser previews it, so
+both the native toolbar and **Download PDF** can save the original bytes.
+The latter uses the filename returned by the authenticated endpoint.
 
-- everything except `/admin*` gets the strict policy, whose only network
-  destination is the Supabase project
-- `/admin*` gets the same policy with `form-action 'self'` instead of `'none'`,
-  because signing in redirects out to the identity provider, plus an
-  `X-Robots-Tag: noindex` header
-
-**If the Supabase project ever changes, update the URL in three places:**
-`public/config.js` *and* the `connect-src` directive of *both* policies in
-`vercel.json`. A mismatch fails silently in the browser as a blocked request —
-if sign-in appears to do nothing at all, check the CSP first.
+If the Supabase project ever changes, update the URL in `public/config.js`
+and every `connect-src` directive in `vercel.json`. A mismatch blocks requests
+in the browser. Check the CSP if sign-in appears to do nothing.
 
 No environment variables and no build command. The dashboard's only
 configuration is the Supabase URL and publishable key already in
